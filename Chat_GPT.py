@@ -7,7 +7,51 @@ from kivy.uix.scrollview import ScrollView
 import json, os, re
 
 class AI:
-    pass
+    def __init__(self):
+        self.file = 'brain.json'
+        if os.path.exists(self.file):
+            self.load_brain()
+        else:
+            self.brain = {
+                'Привіт': 'Привіт! Як я можу допомогти вам сьогодні?',
+                'Як справи?': 'У мене все добре, дякую! А у вас?',
+                'Що ти можеш робити?': 'Я можу відповідати на ваші запитання та навчатися новим речам.',
+                'Хто ти?': 'Я ChatGPT, штучний інтелект, який може відповідати на ваші запитання та навчатися новим речам.',
+            }
+            self.save_brain()
+    def load_brain(self):
+        try: 
+            with open(self.file, 'r', encoding='utf-8') as file:
+                self.brain = json.load(file)
+        except:
+            self.brain = {}
+    def save_brain(self):
+        with open(self.file, 'w', encoding='utf-8') as file:
+            json.dump(self.brain, file, ensure_ascii=False, indent=4)
+    def words (self, text):
+        text = text.lower()
+        words = re.findall(r"[а-яіїєґa-z0-9]", text)
+        stop_words = {'і', 'в', 'на', 'з', 'що', 'як', 'у', 'до', 'та', 'не', 'це', 'для', 'я', 'ти', 'ви', 'ми'}
+        return set(word for word in words if word not in stop_words)
+    def similarity(self, text1, text2):
+        words1 = self.words(text1)
+        words2 = self.words(text2)
+        if not words1 or not words2:
+            return 0.0
+        common_words = words1.intersection(words2)
+        return len(common_words) / max(len(words1), len(words2))
+    def get_answer(self, question):
+        best_answer = None
+        best_score = 0
+        for save_question, answer in self.brain.items():
+            score = self.similarity(question, save_question)
+            if score > best_score:
+                best_score = score
+                best_answer = answer
+        return (best_answer, best_score) if best_answer >= 0.35 else (None, best_score)
+    def teach(self, question, answer):
+        self.brain[question.lower()] = answer
+        self.save_brain()
 class ChatGPTApp(App):
     def build(self):
         self.ai = AI()
