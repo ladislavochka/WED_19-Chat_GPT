@@ -48,7 +48,7 @@ class AI:
             if score > best_score:
                 best_score = score
                 best_answer = answer
-        return (best_answer, best_score) if best_answer >= 0.35 else (None, best_score)
+        return (best_answer, best_score) if best_score >= 0.35 else (None, best_score)
     def teach(self, question, answer):
         self.brain[question.lower()] = answer
         self.save_brain()
